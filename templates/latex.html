@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}LaTeX editor — {{ p.title|e }}{% endblock %}
+{% block main %}
+{% set t %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+
+<nav style="margin-bottom:6px">
+  <a href="/p/{{p.id}}" class="btn btn-sm btn-secondary">← Back to report</a>
+  <a href="/p/{{p.id}}/export/pdf" class="btn btn-sm btn-primary">📄 Download PDF</a>
+</nav>
+
+<h1 class="page-title">LaTeX editor</h1>
+<p class="subtitle">Edit the raw LaTeX source for <b>{{ p.title|e }}</b>. Changes here are stored separately from the section editor, so you can always rebuild from sections.</p>
+
+<div class="latex-wrap">
+  <div class="card">
+    <form method="post">{{t}}
+      <textarea name="source" rows="26" spellcheck="false">{{ source }}</textarea>
+      <div class="btn-group" style="margin-top:16px">
+        <button name="do" value="save" class="btn btn-primary">Save changes</button>
+        <button name="do" value="preview" formtarget="view" class="btn btn-outline">Save and preview</button>
+        <button name="do" value="reset" class="btn btn-danger">Rebuild from sections</button>
+      </div>
+    </form>
+    <p class="file-hint" style="margin-top:12px">"Rebuild from sections" regenerates LaTeX from your section text (discards LaTeX-only edits).</p>
+  </div>
+
+  <div class="card">
+    <iframe name="view" title="LaTeX preview" srcdoc="<p style='padding:48px;font-family:ui-sans-serif,sans-serif;color:#64748b;text-align:center'>Preview appears after you save and preview.</p>" style="width:100%;height:600px;border:1px solid var(--card-border);border-radius:12px;background:#fff"></iframe>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}{% block title %}{{ project.title }} — ReportForge{% endblock %}
+{% block main %}
+{% set pid = project._id %}
+
+<nav style="margin-bottom:6px">
+  {% if role == "admin" %}
+    <a href="/admin/dashboard" class="btn btn-sm btn-secondary">← Admin Dashboard</a>
+  {% else %}
+    <a href="/student/dashboard" class="btn btn-sm btn-secondary">← Dashboard</a>
+  {% endif %}
+  <a href="/p/{{ pid }}/export/pdf" class="btn btn-sm btn-primary">📄 PDF</a>
+  <a href="/p/{{ pid }}/export/docx" class="btn btn-sm btn-success">📘 Word</a>
+  <a href="/p/{{ pid }}/export/pptx" class="btn btn-sm btn-secondary">📊 PowerPoint</a>
+  <a href="/p/{{ pid }}/latex" class="btn btn-sm btn-outline">📐 LaTeX Editor</a>
+</nav>
+
+<h1 class="page-title">{{ project.title }}</h1>
+<p class="subtitle">
+  Author: {{ project.author }} &nbsp;·&nbsp;
+  <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ project.size }}pt</span>
+  &nbsp;·&nbsp;
+  <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ project.spacing }} spacing</span>
+  &nbsp;·&nbsp;
+  <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ project.margin }}mm</span>
+</p>
+
+<div class="workspace">
+
+  <!-- Sidebar: chat, upload, formatting, guide -->
+  <div class="sidebar">
+    <div class="card">
+      <h2>Project Chat</h2>
+      <p class="subtitle">Chat with AI about your topic. AI remembers your conversation.</p>
+      <div class="log">
+        {% if mem %}
+          {% for m in mem %}
+          <p>
+            <b style="color:var(--primary)">{{ m.role }}</b>: {{ m.content[:500] }}
+          </p>
+          {% endfor %}
+        {% else %}
+          <p class="empty-log">No chat yet. Describe your topic or upload files to begin.</p>
+        {% endif %}
+      </div>
+      <form method="post">
+        <div class="form-group">
+          <label>Message</label>
+          <textarea name="text" rows="3" placeholder="Tell me about your project topic…" required></textarea>
+        </div>
+        <button name="do" value="chat" class="btn btn-primary" style="width:100%">Send</button>
+      </form>
+
+      <form method="post" enctype="multipart/form-data" style="margin-top:20px">
+        <div class="form-group">
+          <label>Upload Files <small>PDF, DOCX, TXT, code, ZIP, audio — multiple allowed</small></label>
+          <input type="file" name="file" multiple class="file-input" required>
+          <p class="file-hint">Select many files at once. Each is extracted into chat context.</p>
+        </div>
+        <button name="do" value="upload" class="btn btn-secondary" style="width:100%">Upload & Extract</button>
+      </form>
+
+      <h2 style="margin-top:26px">Official Formatting</h2>
+      <p class="subtitle">Upload the official PDF/DOCX formatting guide to match your institution's style.</p>
+      <form method="post" enctype="multipart/form-data" style="margin-top:0">
+        <div class="form-group">
+          <label>Official format file</label>
+          <input type="file" name="file" required>
+        </div>
+        <button name="do" value="analyze_format" class="btn btn-secondary" style="width:100%">Analyze Formatting</button>
+      </form>
+      {% if project.formatting_analysis %}
+      <div style="margin-top:12px;padding:12px;background:var(--accent-light);border-radius:10px;font-size:13px">
+        <b>Applied:</b> {{ project.formatting_analysis.font_size }}pt · {{ project.formatting_analysis.spacing }} spacing · {{ project.formatting_analysis.margin }}mm
+      </div>
+      {% endif %}
+
+      <h2 style="margin-top:26px">Share with Guide</h2>
+      <form method="post">
+        <div class="form-group">
+          <label>Guide's email</label>
+          <input name="guide_email" type="email" placeholder="guide@college.edu" value="{{ project.guide_email or '' }}">
+        </div>
+        <button name="do" value="add_guide" class="btn btn-primary" style="width:100%">Assign Guide</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main: section editor -->
+  <div class="card">
+    <div class="card-header">
+      <h2 style="margin:0">Report Sections</h2>
+      <div class="btn-group">
+        <button name="do" value="save_sections" form="sections-form" class="btn btn-success">Save All</button>
+        {% if personal_key %}
+        <button name="do" value="draft" form="sections-form" class="btn btn-outline">Draft with AI</button>
+        {% endif %}
+      </div>
+    </div>
+
+    <form method="post" id="sections-form">
+      {% for name, body in secs %}
+      <div class="section-item">
+        <label>{{ name }}</label>
+        <textarea name="section_{{ name }}" rows="6">{{ body }}</textarea>
+      </div>
+      {% endfor %}
+      <div class="btn-group" style="margin-top:14px">
+        <button name="do" value="save_sections" class="btn btn-success">Save All Sections</button>
+      </div>
+    </form>
+
+    <h2 style="margin-top:22px">Format Settings</h2>
+    <form method="post">
+      <div class="input-row">
+        <div class="form-group"><label>Font size (pt)</label><input name="size" type="number" min="8" max="72" value="{{ project.size }}"></div>
+        <div class="form-group"><label>Line spacing</label><input name="spacing" type="number" min="1" max="3" step="0.1" value="{{ project.spacing }}"></div>
+        <div class="form-group"><label>Margin (mm)</label><input name="margin" type="number" min="10" max="100" value="{{ project.margin }}"></div>
+      </div>
+      <div class="form-group">
+        <label>Sections (one per line)</label>
+        <textarea name="outline" rows="4">{{ project.outline }}</textarea>
+      </div>
+      <button name="do" value="format" class="btn btn-primary" style="width:100%">Save Format</button>
+    </form>
+
+    <h2 style="margin-top:22px">Export Report</h2>
+    <p class="subtitle">Save sections first, then download in your preferred format.</p>
+    <div class="export-actions">
+      <a href="/p/{{ pid }}/export/pdf" class="btn btn-primary"><span style="margin-right:6px">📄</span>PDF</a>
+      <a href="/p/{{ pid }}/export/docx" class="btn btn-success"><span style="margin-right:6px">📘</span>Word (DOCX)</a>
+      <a href="/p/{{ pid }}/export/pptx" class="btn btn-secondary"><span style="margin-right:6px">📊</span>PowerPoint</a>
+      <a href="/p/{{ pid }}/export/tex" class="btn btn-outline"><span style="margin-right:6px">📐</span>LaTeX</a>
+    </div>
+    <p style="margin-top:10px"><a href="/p/{{ pid }}/latex" style="color:var(--primary);text-decoration:none;font-weight:600">Open full LaTeX editor →</a></p>
+
+    {% if role == "student" and is_owner %}
+    <form method="post" style="margin-top:20px" onsubmit="return confirm('Delete this project permanently?')">
+      <input type="hidden" name="do" value="delete">
+      <button class="btn btn-danger" style="width:100%">Delete Project</button>
+    </form>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

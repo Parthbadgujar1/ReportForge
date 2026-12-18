@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Sections — {{ project.title }}{% endblock %}
+{% block main %}
+<nav style="margin-bottom:6px">
+  <a href="/p/{{ project._id }}" class="btn btn-sm btn-secondary">← Back to Report</a>
+</nav>
+
+<h1 class="page-title">Edit Sections</h1>
+<p class="subtitle">Write or refine each section of your report.</p>
+
+<div class="card">
+  <form method="post" action="/p/{{ project._id }}/save-sections">
+    {% for s in sections %}
+    <div class="section-item">
+      <label>{{ s.name }}</label>
+      <textarea name="section_{{ s.name }}" rows="8">{{ s.body }}</textarea>
+    </div>
+    {% endfor %}
+    <div class="btn-group" style="margin-top:14px">
+      <button class="btn btn-success">Save All Sections</button>
+      <a href="/p/{{ project._id }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

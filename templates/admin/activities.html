@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Activities — ReportForge Admin{% endblock %}
+{% block main %}
+<h1 class="page-title">Activity Monitor</h1>
+<p class="subtitle">Track what students are logging in and what reports they are creating.</p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Time</th><th>User Email</th><th>Action</th><th>Target</th><th>IP</th></tr>
+    </thead>
+    <tbody>
+      {% for a in logs %}
+      <tr>
+        <td>{{ a.timestamp.strftime('%b %d, %Y %H:%M:%S') }}</td>
+        <td>{{ a.user_email }}</td>
+        <td>{{ a.action }}</td>
+        <td>{{ a.target }}</td>
+        <td>{{ a.ip_address }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if logs|length == 0 %}
+  <div class="empty"><p>No activities recorded yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

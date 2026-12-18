@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Users — ReportForge Admin{% endblock %}
+{% block main %}
+<h1 class="page-title">User Management</h1>
+<p class="subtitle">View all registered users. Admins see email and role only — passwords are never visible.</p>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>#</th><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ u.email }}</td>
+        <td><span class="role-badge role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+        <td>{{ u.last_login.strftime('%b %d, %H:%M') if u.last_login else 'Never' }}</td>
+        <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if users|length == 0 %}
+  <div class="empty"><p>No users found.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

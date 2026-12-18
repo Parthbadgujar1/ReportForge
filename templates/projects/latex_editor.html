@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}LaTeX Editor — {{ project.title }}{% endblock %}
+{% block main %}
+<nav style="margin-bottom:6px">
+  <a href="/p/{{ project._id }}" class="btn btn-sm btn-secondary">← Back to Report</a>
+  <a href="/p/{{ project._id }}/export/pdf" class="btn btn-sm btn-primary">📄 Preview PDF</a>
+</nav>
+
+<h1 class="page-title">LaTeX Editor</h1>
+<p class="subtitle">Edit the raw LaTeX source. Your changes are saved separately from the visual section editor.</p>
+
+<div class="latex-wrap">
+  <div class="card">
+    <form method="post">
+      <textarea name="source" rows="26" spellcheck="false">{{ source }}</textarea>
+      <div class="btn-group" style="margin-top:16px">
+        <button name="do" value="save" class="btn btn-primary">Save LaTeX</button>
+      </div>
+    </form>
+    <p class="file-hint" style="margin-top:12px">Use this editor to fine-tune formatting, add packages, or adjust the document structure.</p>
+  </div>
+
+  <div class="card">
+    <iframe name="view" title="LaTeX preview" srcdoc="<p style='padding:48px;font-family:ui-sans-serif,sans-serif;color:#64748b;text-align:center'>Preview compiles when LaTeX engine is available.</p>" style="width:100%;height:600px;border:1px solid var(--card-border);border-radius:var(--radius-sm);background:#fff"></iframe>
+  </div>
+</div>
+{% endblock %}

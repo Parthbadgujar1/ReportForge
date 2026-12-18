@@ -1,0 +1,232 @@
+{% extends "base.html" %}{% block title %}My API Keys — ReportForge{% endblock %}
+{% block main %}
+<h1 class="page-title">Connect Your AI Key</h1>
+<p class="subtitle">Add your own API key for AI-assisted report writing. Supported: OpenAI, Gemini, Groq, and any OpenAI-compatible endpoint. If one key fails, the system tries admin sample keys as fallback.</p>
+
+<div class="card" style="max-width:700px">
+  <h2>Step-by-step: How to connect</h2>
+  <ol style="color:var(--muted);font-size:14px;line-height:1.8">
+    <li><strong>Get an API key:</strong> Go to <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--primary)">OpenAI</a>, <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--primary)">Google Gemini</a>, or <a href="https://console.groq.com/keys" target="_blank" style="color:var(--primary)">Groq</a> and create a key.</li>
+    <li><strong>Copy the key</strong> (starts with sk-, AIza, or gsk_).</li>
+    <li><strong>Choose your model</strong> (e.g. gpt-3.5-turbo, gemini-pro, mixtral-8x7b).</li>
+    <li><strong>Paste below and test</strong>. Your key is encrypted and stored only for your account.</li>
+  </ol>
+  <hr style="margin:20px 0;border:none;border-top:1px solid var(--card-border)">
+  <form method="post">
+    <div class="input-row">
+      <div class="form-group">
+        <label>Provider <small>Select AI provider</small></label>
+        <select name="provider" id="provider" required onchange="updateModelSuggestions()">
+          <option value="openai">OpenAI</option>
+          <option value="gemini">Gemini (Google)</option>
+          <option value="groq">Groq</option>
+          <option value="compatible">OpenAI-Compatible (Custom)</option>
+        </select>
+      </div>
+      <div class="form-group" id="model-group">
+        <label>Model <small>Select free-tier AI model</small></label>
+        <select name="model" id="model-input" required onchange="updateModelSuggestions()">
+          <option value="gpt-3.5-turbo">OpenAI: gpt-3.5-turbo (free tier)</option>
+          <option value="gemini-pro">Gemini: gemini-pro (free tier)</option>
+          <option value="llama-3.1-8b-instant">Groq: llama-3.1-8b-instant (free tier)</option>
+          <option value="custom">Custom model name</option>
+        </select>
+        <input type="text" id="custom-model" name="custom-model" placeholder="Enter custom model name" style="display:none; margin-top:8px;" class="file-input">
+        <div id="model-hint" class="file-hint">Selected model will be used for AI report generation.</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>API Key <small>sk-..., AIza..., gsk_..., etc.</small></label>
+      <input name="key" type="password" placeholder="••••••••" required>
+      <button type="button" class="btn btn-sm btn-outline" onclick="testKey(this.form, event)" style="margin-top:8px">🔍 Test Key</button>
+      <span id="test-status-student" style="font-size:12px;margin-left:8px"></span>
+    </div>
+    <div class="form-group" id="baseurl-group" style="display:none">
+      <label>Custom Base URL <small>Only for OpenAI-Compatible</small></label>
+      <input name="base_url" id="base-url-input" placeholder="https://your-endpoint.com/v1">
+    </div>
+    <button class="btn btn-primary" style="width:100%">Connect API Key</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Your Connected Keys</h2>
+  <table>
+    <thead>
+      <tr><th>Provider</th><th>Model</th><th>Base URL</th><th>Status</th><th>Test</th><th>Added</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for k in keys %}
+      <tr>
+        <td>{{ k.provider }}</td>
+        <td>{{ k.model }}</td>
+        <td>{{ k.base_url or '-' }}</td>
+        <td>{{ 'Active' if k.is_active else 'Inactive' }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline" onclick="testExistingKey('{{ k._id }}', this)" id="test-btn-{{ k._id }}">Test</button>
+          <span id="test-status-{{ k._id }}" style="font-size:11px;margin-left:6px"></span>
+        </td>
+        <td>{{ k.created_at.strftime('%b %d, %Y') }}</td>
+        <td>
+          {% if k.is_active %}
+          <form method="post" style="display:inline" onsubmit="return confirm('Deactivate this key?')">
+            <input type="hidden" name="key_id" value="{{ k._id }}">
+            <button class="btn btn-danger btn-sm">Deactivate</button>
+          </form>
+          {% else %}
+          <span style="color:var(--muted);font-size:12px">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if keys|length == 0 %}
+  <div class="empty"><p>No API keys connected yet.</p></div>
+  {% endif %}
+</div>
+
+<script>
+function updateModelSuggestions() {
+  const provider = document.getElementById('provider').value;
+  const modelSelect = document.getElementById('model-input');
+  const customModel = document.getElementById('custom-model');
+  const modelHint = document.getElementById('model-hint');
+  const baseurlGroup = document.getElementById('baseurl-group');
+  const baseurlInput = document.getElementById('base-url-input');
+
+  // Reset
+  customModel.style.display = 'none';
+  customModel.required = false;
+
+  const models = {
+    openai: [
+      { value: 'gpt-3.5-turbo', label: 'gpt-3.5-turbo (OpenAI free tier)' },
+      { value: 'gpt-4o-mini', label: 'gpt-4o-mini (OpenAI free tier)' },
+      { value: 'custom', label: 'Custom model name' }
+    ],
+    gemini: [
+      { value: 'gemini-pro', label: 'gemini-pro (Gemini free tier)' },
+      { value: 'gemini-1.5-flash', label: 'gemini-1.5-flash (Gemini free tier)' },
+      { value: 'custom', label: 'Custom model name' }
+    ],
+    groq: [
+      { value: 'llama-3.1-8b-instant', label: 'llama-3.1-8b-instant (Groq free tier)' },
+      { value: 'llama-3.1-70b-versatile', label: 'llama-3.1-70b-versatile (Groq)' },
+      { value: 'mixtral-8x7b-32768', label: 'mixtral-8x7b-32768 (Groq)' },
+      { value: 'custom', label: 'Custom model name' }
+    ],
+    compatible: [
+      { value: 'custom', label: 'Custom model name' }
+    ]
+  };
+
+  modelSelect.innerHTML = '';
+  models[provider].forEach(m => {
+    const opt = document.createElement('option');
+    opt.value = m.value;
+    opt.textContent = m.label;
+    modelSelect.appendChild(opt);
+  });
+
+  modelHint.textContent = provider === 'compatible'
+    ? 'Enter any model your custom endpoint supports.'
+    : 'Selected free-tier model for AI report generation.';
+
+  if (provider === 'compatible') {
+    baseurlGroup.style.display = 'block';
+    baseurlInput.required = true;
+  } else {
+    baseurlGroup.style.display = 'none';
+    baseurlInput.required = false;
+  }
+}
+
+modelSelect.addEventListener('change', function() {
+  const customModel = document.getElementById('custom-model');
+  if (this.value === 'custom') {
+    customModel.style.display = 'block';
+    customModel.required = true;
+  } else {
+    customModel.style.display = 'none';
+    customModel.required = false;
+  }
+});
+
+// Initialize on page load
+updateModelSuggestions();
+
+async function testKey(form, event) {
+  event.preventDefault();
+  const provider = form.provider.value;
+  const key = form.key.value;
+  const modelSelect = document.getElementById('model-input');
+  const customModel = document.getElementById('custom-model');
+  const model = modelSelect.value === 'custom' ? customModel.value : modelSelect.value;
+  const base_url = form.base_url ? form.base_url.value : '';
+
+  if (!model) {
+    const status = document.getElementById('test-status-student');
+    status.textContent = '❌ Please enter a model name.';
+    status.style.color = 'var(--danger)';
+    return;
+  }
+
+  const status = document.getElementById('test-status-student');
+  status.textContent = 'Testing...';
+  status.style.color = 'var(--muted)';
+
+  try {
+    const res = await fetch('/student/api-keys/test', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({provider, key, model, base_url})
+    });
+    const data = await res.json();
+    if (data.ok) {
+      status.textContent = '✅ ' + data.message;
+      status.style.color = 'var(--success)';
+    } else {
+      status.textContent = '❌ ' + data.message;
+      status.style.color = 'var(--danger)';
+    }
+  } catch (err) {
+    status.textContent = '❌ Test failed: ' + err.message;
+    status.style.color = 'var(--danger)';
+  }
+}
+
+async function testExistingKey(key_id, btn) {
+  const statusSpan = document.getElementById('test-status-' + key_id);
+  const originalText = btn.textContent;
+  btn.textContent = 'Testing…';
+  btn.disabled = true;
+  statusSpan.textContent = '';
+  statusSpan.style.color = 'var(--muted)';
+
+  try {
+    const res = await fetch('/student/api-keys/' + key_id + '/test', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'}
+    });
+    const data = await res.json();
+    if (data.ok) {
+      statusSpan.textContent = '✅ ' + data.message;
+      statusSpan.style.color = 'var(--success)';
+      btn.textContent = 'Tested ✓';
+      btn.classList.replace('btn-outline', 'btn-success');
+    } else {
+      statusSpan.textContent = '❌ ' + data.message;
+      statusSpan.style.color = 'var(--danger)';
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }
+  } catch (err) {
+    statusSpan.textContent = '❌ ' + err.message;
+    statusSpan.style.color = 'var(--danger)';
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

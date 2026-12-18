@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% block title %}Project {{ project.title }} — Admin{% endblock %}
+{% block main %}
+<nav style="margin-bottom:6px">
+  <a href="/admin/dashboard" class="btn btn-sm btn-secondary">← Admin Dashboard</a>
+</nav>
+
+<h1 class="page-title">{{ project.title }}</h1>
+<p class="subtitle">Admin view of student project. You can view but not edit.</p>
+
+<div class="card">
+  <table>
+    <tr><th>Title</th><td>{{ project.title }}</td></tr>
+    <tr><th>Author</th><td>{{ project.author }}</td></tr>
+    <tr><th>Topic</th><td>{{ project.topic }}</td></tr>
+    <tr><th>Owner</th><td>{{ owner.email if owner else 'Unknown' }}</td></tr>
+    <tr><th>Guide Email</th><td>{{ project.guide_email or 'Not assigned' }}</td></tr>
+    <tr><th>Font Size</th><td>{{ project.size }}pt</td></tr>
+    <tr><th>Spacing</th><td>{{ project.spacing }}</td></tr>
+    <tr><th>Margin</th><td>{{ project.margin }}mm</td></tr>
+    <tr><th>Created</th><td>{{ project.created_at.strftime('%b %d, %Y %H:%M') }}</td></tr>
+    <tr><th>Updated</th><td>{{ project.updated_at.strftime('%b %d, %Y %H:%M') }}</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Sections</h2>
+  {% if sections %}
+  <table>
+    <thead><tr><th>Section</th><th>Content (preview)</th></tr></thead>
+    <tbody>
+      {% for s in sections %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ (s.body or '')[:200] }}{% if (s.body or '')|length > 200 %}...{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p>No sections written yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

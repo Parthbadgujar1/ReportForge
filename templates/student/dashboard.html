@@ -1,0 +1,60 @@
+{% extends "base.html" %}{% block title %}Student Dashboard — ReportForge{% endblock %}
+{% block main %}
+<h1 class="page-title">Student Dashboard</h1>
+<p class="subtitle">Create and manage your reports. Connect your AI key and start writing.</p>
+
+<div class="card">
+  <h2>Create New Report</h2>
+  <form method="post" action="/p/create" style="max-width:560px">
+    <div class="input-row">
+      <div class="form-group">
+        <label>Report Title</label>
+        <input name="title" placeholder="e.g. Renewable Energy Analysis" required>
+      </div>
+      <div class="form-group">
+        <label>Author Name</label>
+        <input name="author" placeholder="Your name" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Topic (for AI context)</label>
+      <input name="topic" placeholder="e.g. Solar panel efficiency in urban areas">
+    </div>
+    <button class="btn btn-primary" style="width:100%">Create Report</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Your Reports</h2>
+  {% if projects %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+    {% for p in projects %}
+    <div class="card" style="padding:0;margin:0;background:#fff;border:none;box-shadow:none">
+      <div style="padding:18px">
+        <h3 style="margin:0 0 8px;font-size:17px;color:var(--primary)">{{ p.title }}</h3>
+        <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">By {{ p.author }}</p>
+        <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">{{ p.topic }}</p>
+        <a href="/p/{{ p._id }}" class="btn btn-primary btn-sm" style="width:100%">Open Report</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><p>No reports yet. Create your first report above.</p></div>
+  {% endif %}
+</div>
+
+{% if personal_key %}
+<div class="card" style="border-left:4px solid var(--success)">
+  <h2>Your Connected AI Key</h2>
+  <p><strong>Provider:</strong> {{ personal_key.provider }} &nbsp;·&nbsp; <strong>Model:</strong> {{ personal_key.model }}</p>
+  <p style="font-size:13px;color:var(--muted)">Your personal key is prioritized. Admin keys are used as fallback.</p>
+</div>
+{% else %}
+<div class="card" style="border-left:4px solid var(--warning)">
+  <h2>Connect Your AI Key</h2>
+  <p style="color:var(--muted);font-size:14px">Add your own OpenAI, Gemini, or Groq API key to use AI-assisted writing. Admin sample keys are available as fallback.</p>
+  <a href="/student/api-keys" class="btn btn-primary">Connect API Key →</a>
+</div>
+{% endif %}
+{% endblock %}

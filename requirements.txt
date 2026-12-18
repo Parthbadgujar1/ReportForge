@@ -1,0 +1,11 @@
+flask
+pymongo
+dnspython
+bcrypt
+cryptography
+python-dotenv
+reportlab
+python-docx
+python-pptx
+pypdf
+gunicorn; sys_platform != "win32"

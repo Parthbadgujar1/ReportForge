@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Review — {{ p.title|e }}{% endblock %}
+{% block main %}
+{% set t %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+
+<nav style="margin-bottom:6px">
+  <a href="/" class="btn btn-sm btn-secondary">← Dashboard</a>
+</nav>
+
+<h1 class="page-title">{{ p.title|e }}</h1>
+<p class="subtitle">By {{ p.author|e }} &nbsp;·&nbsp; Guide review mode — your comments are saved as notes on the project.</p>
+
+<div class="card">
+  <h2>Sections</h2>
+  {% for n, body in secs %}
+  <div class="review-section">
+    <h2>{{ n|e }}</h2>
+    <div class="review-body">{{ body or "Not written yet." }}</div>
+  </div>
+  {% else %}
+  <p style="color:var(--muted)">No sections written yet.</p>
+  {% endfor %}
+</div>
+
+<section class="card" style="margin-top:0">
+  <h2>Leave a comment</h2>
+  <p class="subtitle">Your comment is saved as a note on the project so the author can see it.</p>
+  <form method="post">{{t}}
+    <div class="form-group"><label>Comment</label><textarea name="text" rows="4" placeholder="Your feedback…" required></textarea></div>
+    <button class="btn btn-primary">Send comment</button>
+  </form>
+</section>
+{% endblock %}

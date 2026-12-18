@@ -1,0 +1,63 @@
+{% extends "base.html" %}{% block title %}Admin Dashboard — ReportForge{% endblock %}
+{% block main %}
+<h1 class="page-title">Admin Dashboard</h1>
+<p class="subtitle">Manage users, API keys, and monitor platform activity.</p>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="value">{{ users|length }}</div>
+    <div class="label">Registered Users</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ projects|length }}</div>
+    <div class="label">Total Projects</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ api_keys|length }}</div>
+    <div class="label">API Keys (Admin)</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ activities|length }}</div>
+    <div class="label">Recent Activities</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>All Users</h2>
+  <table>
+    <thead>
+      <tr><th>Email</th><th>Role</th><th>Status</th><th>Last Login</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.email }}</td>
+        <td><span class="role-badge role-{{ u.role }}">{{ u.role }}</span></td>
+        <td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+        <td>{{ u.last_login.strftime('%b %d, %H:%M') if u.last_login else 'Never' }}</td>
+        <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Recent Activities</h2>
+  <table>
+    <thead>
+      <tr><th>Time</th><th>User</th><th>Action</th><th>Target</th></tr>
+    </thead>
+    <tbody>
+      {% for a in activities %}
+      <tr>
+        <td>{{ a.timestamp.strftime('%b %d, %H:%M') }}</td>
+        <td>{{ a.user_email }}</td>
+        <td>{{ a.action }}</td>
+        <td>{{ a.target }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

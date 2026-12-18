@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ReportForge{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="header-wrap">
+    {% if is_authenticated %}
+      <a href="/" class="brand"><span class="mark">RF</span>ReportForge</a>
+      <nav class="nav-links">
+        {% if role == "admin" %}
+          <a href="/admin/dashboard" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin') else '' }}">Admin Dashboard</a>
+          <a href="/admin/users" class="{{ 'active' if request.endpoint and request.endpoint=='admin.users' else '' }}">Users</a>
+          <a href="/admin/api-keys" class="{{ 'active' if request.endpoint and request.endpoint=='admin.api_keys' else '' }}">API Keys</a>
+          <a href="/admin/activities" class="{{ 'active' if request.endpoint and request.endpoint=='admin.activities' else '' }}">Activities</a>
+        {% elif role == "student" %}
+          <a href="/student/dashboard" class="{{ 'active' if request.endpoint and request.endpoint.startswith('student') else '' }}">Dashboard</a>
+          <a href="/student/api-keys" class="{{ 'active' if request.endpoint and request.endpoint=='student.api_keys' else '' }}">My API Keys</a>
+          <a href="/p/help" class="{{ 'active' if request.endpoint and request.endpoint=='projects.help_page' else '' }}">Help & Guide</a>
+        {% endif %}
+        <span class="role-badge role-{{ role }}">{{ role }}</span>
+        <a href="/auth/logout" class="btn btn-danger btn-sm">Sign out</a>
+      </nav>
+    {% else %}
+      <a href="/" class="brand"><span class="mark">RF</span>ReportForge</a>
+      <nav class="nav-links">
+        <a href="/auth/login" class="{{ 'active' if request.endpoint and request.endpoint=='auth.login' else '' }}">Sign in</a>
+        <a href="/auth/register" class="{{ 'active' if request.endpoint and request.endpoint=='auth.register' else '' }}">Create account</a>
+      </nav>
+    {% endif %}
+  </div>
+</header>
+<main>
+  {% for category, message in get_flashed_messages(with_categories=True) %}
+    <div class="flash flash-{{ category }}">
+      <span class="tag">{{ category }}</span>{{ message }}
+    </div>
+  {% endfor %}
+  {% block main %}{% endblock %}
+</main>
+</body>
+</html>

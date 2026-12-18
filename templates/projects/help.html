@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block title %}Help & Formatting Guide — ReportForge{% endblock %}
+{% block main %}
+<h1 class="page-title">Help & Formatting Guide</h1>
+<p class="subtitle">Topic-wise, page-wise formatting controls for your report.</p>
+
+<div class="help-section">
+  <h2>Formatting Topics</h2>
+  <div class="help-topic">
+    <div class="help-topic-header">
+      <span>Text Alignment &amp; Headlines</span>
+      <span>▾</span>
+    </div>
+    <div class="help-topic-body">
+      Choose justified, left, center, or right alignment for your report body. Headlines (section titles) can be formatted per page using the Format Settings on your report workspace.
+    </div>
+  </div>
+  <div class="help-topic">
+    <div class="help-topic-header">
+      <span>Highlighting &amp; Emphasis</span>
+      <span>▾</span>
+    </div>
+    <div class="help-topic-body">
+      Use bold, italics, and underlining sparingly for key terms. Numerical values and equations should be set apart clearly, preferably in LaTeX math mode or as highlighted boxes in Word/PDF export.
+    </div>
+  </div>
+  <div class="help-topic">
+    <div class="help-topic-header">
+      <span>Numericals &amp; Equations</span>
+      <span>▾</span>
+    </div>
+    <div class="help-topic-body">
+      Present numerical data in tables. For mathematical expressions, use the LaTeX editor to write clean equations that render correctly in PDF export.
+    </div>
+  </div>
+  <div class="help-topic">
+    <div class="help-topic-header">
+      <span>Page-wise Layout</span>
+      <span>▾</span>
+    </div>
+    <div class="help-topic-body">
+      Control margins, font size, and line spacing per report. Upload an official formatting PDF to auto-apply your institution's text alignment, margins, and font rules.
+    </div>
+  </div>
+  <div class="help-topic">
+    <div class="help-topic-header">
+      <span>Export Formats</span>
+      <span>▾</span>
+    </div>
+    <div class="help-topic-body">
+      Export to PDF (print-ready), Word (editable), or PowerPoint (presentation slides). All formats respect your saved formatting settings.
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>How to Write a Better Report</h2>
+  <ul style="color:var(--muted);font-size:14px;line-height:1.8">
+    <li>Start with a clear topic in the project chat — AI remembers context across your session.</li>
+    <li>Upload reference files (PDF, DOCX, ZIP, audio) so AI can ground its suggestions in your material.</li>
+    <li>Use the section editor to draft each part, then save before exporting.</li>
+    <li>Assign a faculty guide email so they can review and comment on your work.</li>
+  </ul>
+</div>
+{% endblock %}

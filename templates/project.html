@@ -1,0 +1,146 @@
+{% extends "base.html" %}{% block title %}{{ p.title|e }} — ReportForge{% endblock %}
+{% block main %}
+{% set t %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+
+<nav style="margin-bottom:6px">
+  <a href="/" class="btn btn-sm btn-secondary">← Dashboard</a>
+  <a href="/p/{{p.id}}/export/pdf" class="btn btn-sm btn-primary">📄 PDF</a>
+  <a href="/p/{{p.id}}/export/docx" class="btn btn-sm btn-success">📘 Word</a>
+  <a href="/p/{{p.id}}/export/pptx" class="btn btn-sm btn-secondary">📊 PowerPoint</a>
+  <a href="/p/{{p.id}}/latex" class="btn btn-sm btn-outline">📐 LaTeX editor</a>
+</nav>
+
+<h1 class="page-title">{{ p.title|e }}</h1>
+<p class="subtitle">Author: {{ p.author|e }} &nbsp;·&nbsp; <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ p.size }}pt</span> &nbsp;·&nbsp; <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ p.spacing }} spacing</span> &nbsp;·&nbsp; <span style="background:var(--primary-light);color:var(--primary);font-size:12px;padding:4px 10px;border-radius:20px;font-weight:700">{{ p.margin }}mm</span></p>
+
+<div class="workspace">
+
+  <!-- Left: chat, uploads, format, guide -->
+  <div class="sidebar">
+    <div class="card">
+      <h2>Project chat</h2>
+      <p class="subtitle">Every note is remembered and used as context when drafting with AI.</p>
+      <div class="log">
+        {% if mem %}
+          {% for m in mem %}
+          <p><b style="color:var(--primary)">{{ m.role|e }}</b>: {{ m.text[:600]|e }}
+            {% if m.role != 'guide' %}
+            <form method="post" style="display:inline;margin-left:8px">{{t}}<input type="hidden" name="id" value="{{m.id}}"><button name="do" value="forget" class="btn btn-sm btn-danger">Delete</button></form>
+            {% endif %}
+          </p>
+          {% endfor %}
+        {% else %}
+          <p class="empty-log">No notes yet. Describe what you built — every note becomes context for your report.</p>
+        {% endif %}
+      </div>
+      <form method="post">{{t}}
+        <div class="form-group"><label>Add a note</label><textarea name="text" rows="3" placeholder="e.g. I built the dashboard using React…" required></textarea></div>
+        <button name="do" value="chat" class="btn btn-primary" style="width:100%">Send note</button>
+      </form>
+
+      <form method="post" enctype="multipart/form-data" style="margin-top:20px">{{t}}
+        <div class="form-group"><label style="font-size:13px">Upload files (PDF, DOCX, TXT, code, ZIP, audio) — multiple allowed</label>
+          <input type="file" name="file" multiple class="file-input" required>
+          <p class="file-hint">Select many files at once. Each one is extracted and saved as a note.</p>
+        </div>
+        <button name="do" value="upload" class="btn btn-secondary" style="width:100%">Upload &amp; extract</button>
+      </form>
+
+      <h2 style="margin-top:26px">Format rules from a sample file</h2>
+      <p class="subtitle">Upload an official PDF/DOCX template so AI can extract font size, spacing, margins, and section outline.</p>
+      <form method="post" enctype="multipart/form-data" style="margin-top:0">{{t}}
+        <div class="form-group"><label style="font-size:13px">Official format file</label><input type="file" name="file" required></div>
+        <button name="do" value="rules" class="btn btn-secondary" style="width:100%">Read format rules</button>
+      </form>
+      {% if rules %}
+      <div style="margin-top:12px;padding:12px;background:var(--primary-light);border-radius:10px;font-size:13px">
+        <b>Proposed:</b> {{ rules.size }}pt · {{ rules.spacing }} spacing · {{ rules.margin }}mm margin · {{ rules.outline.split('\n')|length }} sections<br>
+        <a href="/p/{{p.id}}" style="color:var(--primary);text-decoration:none;font-weight:600">Apply in format form below →</a>
+      </div>
+      {% endif %}
+
+      <h2 style="margin-top:26px">Save format</h2>
+      <form method="post">{{t}}
+        <div class="input-row">
+          <div class="form-group"><label style="font-size:12px">Font size (10–12 pt)</label><input name="size" type="number" min="10" max="12" value="{{ rules.size if rules else p.size }}"></div>
+          <div class="form-group"><label style="font-size:12px">Line spacing</label><input name="spacing" type="number" min="1" max="2" step="0.1" value="{{ rules.spacing if rules else p.spacing }}"></div>
+          <div class="form-group"><label style="font-size:12px">Margin (mm)</label><input name="margin" type="number" min="10" max="40" value="{{ rules.margin if rules else p.margin }}"></div>
+        </div>
+        <div class="form-group"><label style="font-size:13px">Sections, one per line</label><textarea name="outline" rows="4">{{ rules.outline if rules else outline }}</textarea></div>
+        <button name="do" value="format" class="btn btn-primary" style="width:100%">Save format</button>
+      </form>
+
+      <h2 style="margin-top:26px">Share with guide</h2>
+      <p class="subtitle">Enter your guide's email so they can review and leave comments.</p>
+      <form method="post">{{t}}
+        <div class="input-row">
+          <div class="form-group"><label style="font-size:13px">Guide's email</label><input name="email" type="email" placeholder="guide@example.com" value="{{ p.guide or '' }}" required></div>
+          <button name="do" value="guide" class="btn btn-primary" style="width:100%">Add guide</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right: report editor -->
+  <div class="card">
+    <div class="card-header">
+      <h2 style="margin:0">Report sections</h2>
+      <div class="btn-group">
+        <button name="do" value="save" form="report-form" class="btn btn-sm btn-success">Save all</button>
+        <button name="do" value="draft" form="report-form" class="btn btn-sm btn-outline">Draft empty with AI</button>
+      </div>
+    </div>
+
+    {% if issues %}
+    <div class="issues"><b>Still to fix</b><ul>{% for i in issues %}<li>{{ i|e }}</li>{% endfor %}</ul></div>
+    {% else %}
+    <div class="all-ok">✔ All sections are filled.</div>
+    {% endif %}
+
+    <form method="post" id="report-form">{{t}}
+      {% for n, body in secs %}
+      <div class="section-item">
+        <label>{{ n|e }}</label>
+        <textarea name="{{ n }}" rows="6">{{ body|e }}</textarea>
+      </div>
+      {% endfor %}
+      <div class="btn-group" style="margin-top:14px">
+        <button name="do" value="save" class="btn btn-success">Save all sections</button>
+        <button name="do" value="draft" class="btn btn-outline">Draft empty sections with AI</button>
+      </div>
+    </form>
+
+    <p style="margin-top:20px;font-size:13px;color:var(--muted)">Save first, then download:</p>
+    <div class="export-actions">
+      <a href="/p/{{p.id}}/export/pdf" class="btn btn-primary"><span style="margin-right:6px">📄</span>PDF</a>
+      <a href="/p/{{p.id}}/export/docx" class="btn btn-success"><span style="margin-right:6px">📘</span>Word (DOCX)</a>
+      <a href="/p/{{p.id}}/export/pptx" class="btn btn-secondary"><span style="margin-right:6px">📊</span>PowerPoint</a>
+      <a href="/p/{{p.id}}/export/tex" class="btn btn-outline"><span style="margin-right:6px">📐</span>LaTeX source</a>
+    </div>
+    <p style="margin-top:10px"><a href="/p/{{p.id}}/latex" style="color:var(--primary);text-decoration:none;font-weight:600">Open raw LaTeX editor →</a></p>
+  </div>
+
+</div>
+
+<!-- Delete card -->
+<section class="card delete-card">
+  <h2 style="margin-top:0">Delete this report</h2>
+  <p class="subtitle">This permanently removes the report, all notes, and saved sections. It cannot be undone.</p>
+  <form method="post" onsubmit="return confirm('Are you sure? This cannot be undone.')">{{t}}
+    <label style="display:inline-flex;align-items:center;gap:8px;font-weight:500;cursor:pointer">
+      <input type="checkbox" name="sure" required style="width:auto"> I understand — delete this report permanently
+    </label>
+    <button name="do" value="delete" class="btn btn-danger" style="margin-left:12px">Delete report</button>
+  </form>
+</section>
+
+<script>
+  let dirty = false;
+  const r = document.getElementById("report-form");
+  if (r) {
+    r.addEventListener("input", () => { dirty = true; });
+    r.addEventListener("submit", () => { dirty = false; });
+    addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+  }
+</script>
+{% endblock %}

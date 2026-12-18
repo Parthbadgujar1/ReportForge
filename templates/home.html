@@ -1,0 +1,84 @@
+{% extends "base.html" %}{% block title %}ReportForge — Dashboard{% endblock %}
+{% block main %}
+{% set t %}<input type="hidden" name="csrf" value="{{session.csrf}}">{% endset %}
+
+{% if not uid %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h1 class="page-title">ReportForge</h1>
+  <p class="subtitle">Turn your project notes into a formatted report. PDF, Word, PowerPoint &amp; LaTeX — all from one place.</p>
+  <div style="display:grid;grid-template-columns:1fr;gap:14px">
+    <form method="post" style="background:transparent;padding:0;border:none;box-shadow:none">{{t}}
+      <div class="form-group"><label>Email</label><input name="email" type="email" placeholder="you@example.com" required></div>
+      <div class="form-group"><label>Password</label><input name="password" type="password" placeholder="••••••••" required></div>
+      <button name="do" value="login" class="btn btn-primary" style="width:100%">Sign in</button>
+    </form>
+    <form method="post" style="background:transparent;padding:0;border:none;box-shadow:none">{{t}}
+      <div class="form-group"><label>Email</label><input name="email" type="email" placeholder="you@example.com" required></div>
+      <div class="form-group"><label>Password (8+ characters)</label><input name="password" type="password" placeholder="••••••••" required></div>
+      <button name="do" value="register" class="btn btn-secondary" style="width:100%">Create account</button>
+    </form>
+  </div>
+  <p style="text-align:center;font-size:13px;color:var(--muted);margin-top:14px">Already have an account? Sign in above.</p>
+</div>
+{% else %}
+<h1 class="page-title">Your reports</h1>
+<p class="subtitle">Create a new report or open an existing one to continue writing.</p>
+
+<form method="post" class="card" style="max-width:600px">{{t}}
+  <div class="form-group"><label>Report title</label><input name="title" placeholder="e.g. Quarterly Sales Analysis" required></div>
+  <div class="form-group"><label>Author name(s)</label><input name="author" placeholder="e.g. Jane Doe, John Smith" required></div>
+  <button name="do" value="project" class="btn btn-primary" style="width:100%">Create report</button>
+</form>
+
+{% if projects %}
+<div class="workspace" style="margin-top:24px">
+  <div class="card">
+    <h2>Your reports</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px">
+      {% for p in projects %}
+      <a href="/p/{{p.id}}" style="text-decoration:none;color:inherit;display:block">
+        <div class="card" style="padding:18px;border:none;box-shadow:none;background:#fff">
+          <h3 style="margin:0 0 8px;font-size:17px;color:var(--primary)">{{p.title|e}}</h3>
+          <p style="margin:0 0 8px;font-size:13px;color:var(--muted)">By {{ p.author|e }}</p>
+          {% if p.outline %}<p style="margin:0;font-size:12px;color:var(--muted)">{{ p.outline.split('\n')|length }} section(s) planned</p>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <p style="font-size:16px;color:var(--muted)">No reports yet — create your first report above.</p>
+  </div>
+</div>
+{% endif %}
+
+{% if reviews %}
+<div class="card">
+  <h2>To review</h2>
+  <p class="subtitle">Projects shared with you as a guide. Leave comments for the author.</p>
+  {% for r in reviews %}
+  <p><a href="/p/{{r.id}}/review" style="color:var(--primary);text-decoration:none;font-weight:600">{{r.title|e}}</a></p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Connect your AI model</h2>
+  <p class="subtitle">Enter your own OpenAI-compatible API settings. Keys stay in memory only and are never written to disk.</p>
+  <form method="post" class="card" style="background:transparent;padding:0;border:none;box-shadow:none;margin-top:0">{{t}}
+    <div class="input-row">
+      <div class="form-group"><label>API base URL</label><input name="base" value="https://api.openai.com/v1" required></div>
+      <div class="form-group"><label>Model name</label><input name="model" placeholder="gpt-3.5-turbo" required></div>
+    </div>
+    <div class="form-group"><label>API key</label><input name="key" type="password" placeholder="sk-…" required></div>
+    <div class="form-group"><label>Speech (transcription) model</label><input name="speech" value="whisper-1" placeholder="whisper-1"></div>
+    <button name="do" value="key" class="btn btn-primary">Save model settings</button>
+    <p class="file-hint" style="margin-top:10px">Admin email set? Save as the admin to share one model with everyone.</p>
+  </form>
+</div>
+
+<form method="post" style="margin-top:20px">{{t}}<button name="do" value="logout" class="btn btn-danger">Sign out</button></form>
+{% endif %}
+{% endblock %}
